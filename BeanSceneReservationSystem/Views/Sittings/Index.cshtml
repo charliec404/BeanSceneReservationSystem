@@ -1,0 +1,65 @@
+@model IEnumerable<BeanSceneReservationSystem.Models.Sitting>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.SittingType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SittingDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.StartTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EndTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Capacity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.isClosed)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.SittingType)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SittingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.StartTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EndTime)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Capacity)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.isClosed)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.SittingId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.SittingId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.SittingId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
