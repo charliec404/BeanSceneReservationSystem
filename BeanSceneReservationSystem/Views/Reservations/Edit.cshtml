@@ -1,0 +1,89 @@
+@model BeanSceneReservationSystem.Models.Reservation
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Reservation</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ReservationId" />
+            <div class="form-group">
+                <label asp-for="FirstName" class="control-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LastName" class="control-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PhoneNumber" class="control-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SittingId" class="control-label"></label>
+                <input asp-for="SittingId" class="form-control" />
+                <span asp-validation-for="SittingId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Sitting" class="control-label"></label>
+                <input asp-for="Sitting" class="form-control" />
+                <span asp-validation-for="Sitting" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReservationTime" class="control-label"></label>
+                <input asp-for="ReservationTime" class="form-control" />
+                <span asp-validation-for="ReservationTime" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DurationMins" class="control-label"></label>
+                <input asp-for="DurationMins" class="form-control" />
+                <span asp-validation-for="DurationMins" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NumOfGuests" class="control-label"></label>
+                <input asp-for="NumOfGuests" class="form-control" />
+                <span asp-validation-for="NumOfGuests" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReservationSource" class="control-label"></label>
+                <input asp-for="ReservationSource" class="form-control" />
+                <span asp-validation-for="ReservationSource" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AdditionalNotes" class="control-label"></label>
+                <input asp-for="AdditionalNotes" class="form-control" />
+                <span asp-validation-for="AdditionalNotes" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReservationStatus" class="control-label"></label>
+                <input asp-for="ReservationStatus" class="form-control" />
+                <span asp-validation-for="ReservationStatus" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
