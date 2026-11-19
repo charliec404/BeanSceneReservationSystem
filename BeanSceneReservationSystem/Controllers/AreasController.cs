@@ -18,24 +18,6 @@ public class AreasController : Controller
         return View(await _context.Areas.ToListAsync());
     }
 
-    // GET: AREAS/Details/5
-    public async Task<IActionResult> Details(int? areaid)
-    {
-        if (areaid == null)
-        {
-            return NotFound();
-        }
-
-        var area = await _context.Areas
-            .FirstOrDefaultAsync(m => m.AreaId == areaid);
-        if (area == null)
-        {
-            return NotFound();
-        }
-
-        return View(area);
-    }
-
     // GET: AREAS/Create
     public IActionResult Create()
     {

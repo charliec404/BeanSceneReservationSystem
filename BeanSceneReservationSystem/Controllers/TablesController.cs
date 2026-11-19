@@ -1,8 +1,8 @@
-
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using BeanSceneReservationSystem.Models;
 using BeanSceneReservationSystem.Data;
+using BeanSceneReservationSystem.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 public class TablesController : Controller
 {
@@ -14,32 +14,19 @@ public class TablesController : Controller
     }
 
     // GET: TABLES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Tables.ToListAsync());
-    }
+        var tables = await _context.Tables
+            .Include(t => t.Area)
+            .ToListAsync();
 
-    // GET: TABLES/Details/5
-    public async Task<IActionResult> Details(int? tableid)
-    {
-        if (tableid == null)
-        {
-            return NotFound();
-        }
-
-        var table = await _context.Tables
-            .FirstOrDefaultAsync(m => m.TableId == tableid);
-        if (table == null)
-        {
-            return NotFound();
-        }
-
-        return View(table);
+        return View(tables);
     }
 
     // GET: TABLES/Create
     public IActionResult Create()
     {
+        ViewBag.Areas = new SelectList(_context.Areas, "AreaId", "AreaName");
         return View();
     }
 
@@ -48,7 +35,7 @@ public class TablesController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("TableId,TableNumber,AreaId,Area")] Table table)
+    public async Task<IActionResult> Create([Bind("TableId,TableNumber,AreaId")] Table table)
     {
         if (ModelState.IsValid)
         {
@@ -56,6 +43,9 @@ public class TablesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Areas = new SelectList(_context.Areas, "AreaId", "AreaName", table.AreaId);
+        
         return View(table);
     }
 
@@ -72,6 +62,9 @@ public class TablesController : Controller
         {
             return NotFound();
         }
+
+        ViewBag.Areas = new SelectList(_context.Areas, "AreaId", "AreaName", table.AreaId);
+
         return View(table);
     }
 
@@ -107,6 +100,9 @@ public class TablesController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Areas = new SelectList(_context.Areas, "AreaId", "AreaName", table.AreaId);
+
         return View(table);
     }
 
@@ -119,7 +115,9 @@ public class TablesController : Controller
         }
 
         var table = await _context.Tables
+            .Include(t => t.Area)
             .FirstOrDefaultAsync(m => m.TableId == tableid);
+        
         if (table == null)
         {
             return NotFound();
