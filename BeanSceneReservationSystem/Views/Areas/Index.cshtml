@@ -4,14 +4,17 @@
     ViewData["Title"] = "Index";
 }
 
-<h1>Index</h1>
+<h1>List of Areas</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Create New Area</a>
 </p>
 <table class="table">
     <thead>
         <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.AreaId)
+            </th>
             <th>
                 @Html.DisplayNameFor(model => model.AreaName)
             </th>
@@ -22,12 +25,15 @@
 @foreach (var item in Model) {
         <tr>
             <td>
+                @Html.DisplayFor(model => item.AreaId)
+            </td>
+            <td>
                 @Html.DisplayFor(model => item.AreaName)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.AreaId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.AreaId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.AreaId">Delete</a>
+                <a asp-action="Edit" asp-route-areaid="@item.AreaId">Edit</a> |
+                <a asp-action="Details" asp-route-areaid="@item.AreaId">Details</a> |
+                <a asp-action="Delete" asp-route-areaid="@item.AreaId">Delete</a>
             </td>
         </tr>
 }
