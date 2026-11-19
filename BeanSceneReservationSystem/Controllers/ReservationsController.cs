@@ -1,8 +1,8 @@
-
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using BeanSceneReservationSystem.Models;
 using BeanSceneReservationSystem.Data;
+using BeanSceneReservationSystem.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 public class ReservationsController : Controller
 {
@@ -14,9 +14,13 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Reservations.ToListAsync());
+        var reservations = await _context.Reservations
+            .Include(r => r.Sitting)
+            .ToListAsync();
+
+        return View(reservations);
     }
 
     // GET: RESERVATIONS/Details/5
@@ -28,7 +32,9 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Sitting)
             .FirstOrDefaultAsync(m => m.ReservationId == reservationid);
+
         if (reservation == null)
         {
             return NotFound();
@@ -40,22 +46,35 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS/Create
     public IActionResult Create()
     {
+        ViewBag.Sittings = new SelectList(
+            _context.Sittings,
+            "SittingId",
+            "SittingType"
+        );
+
         return View();
     }
 
     // POST: RESERVATIONS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ReservationId,FirstName,LastName,Email,PhoneNumber,SittingId,Sitting,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation)
+    public async Task<IActionResult> Create([Bind("ReservationId,FirstName,LastName,Email,PhoneNumber,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation)
     {
         if (ModelState.IsValid)
         {
             _context.Add(reservation);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Sittings = new SelectList(
+            _context.Sittings,
+            "SittingId",
+            "SittingType",
+            reservation.SittingId
+        );
+
         return View(reservation);
     }
 
@@ -67,20 +86,28 @@ public class ReservationsController : Controller
             return NotFound();
         }
 
-        var reservation = await _context.Reservations.FindAsync(reservationid);
+        var reservation = await _context.Reservations
+            .FindAsync(reservationid);
+
         if (reservation == null)
         {
             return NotFound();
         }
+
+        ViewBag.Sittings = new SelectList(
+            _context.Sittings,
+            "SittingId",
+            "SittingType",
+            reservation.SittingId
+        );
+
         return View(reservation);
     }
 
     // POST: RESERVATIONS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? reservationid, [Bind("ReservationId,FirstName,LastName,Email,PhoneNumber,SittingId,Sitting,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation)
+    public async Task<IActionResult> Edit(int? reservationid, [Bind("ReservationId,FirstName,LastName,Email,PhoneNumber,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation)
     {
         if (reservationid != reservation.ReservationId)
         {
@@ -105,8 +132,17 @@ public class ReservationsController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Sittings = new SelectList(
+            _context.Sittings,
+            "SittingId",
+            "SittingType",
+            reservation.SittingId
+        );
+
         return View(reservation);
     }
 
@@ -119,7 +155,9 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Sitting)
             .FirstOrDefaultAsync(m => m.ReservationId == reservationid);
+
         if (reservation == null)
         {
             return NotFound();
@@ -134,12 +172,14 @@ public class ReservationsController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? reservationid)
     {
         var reservation = await _context.Reservations.FindAsync(reservationid);
+
         if (reservation != null)
         {
             _context.Reservations.Remove(reservation);
         }
 
         await _context.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index));
     }
 

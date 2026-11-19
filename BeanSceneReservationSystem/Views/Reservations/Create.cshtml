@@ -4,10 +4,11 @@
     ViewData["Title"] = "Create";
 }
 
-<h1>Create</h1>
+<h1>Create New Reservation</h1>
 
 <h4>Reservation</h4>
 <hr />
+
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Create">
@@ -27,31 +28,27 @@
 
             <div class="form-group">
                 <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
+                <input asp-for="Email" class="form-control" type="email" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
             <div class="form-group">
                 <label asp-for="PhoneNumber" class="control-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
+                <input asp-for="PhoneNumber" class="form-control" type="tel" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label asp-for="SittingId" class="control-label"></label>
-                <input asp-for="SittingId" class="form-control" />
+                <label asp-for="SittingId" class="control-label">Sitting</label>
+                <select asp-for="SittingId" asp-items="ViewBag.Sittings" class="form-control">
+                    <option value="">-- Select Sitting --</option>
+                </select>
                 <span asp-validation-for="SittingId" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label asp-for="Sitting" class="control-label"></label>
-                <input asp-for="Sitting" class="form-control" />
-                <span asp-validation-for="Sitting" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
                 <label asp-for="ReservationTime" class="control-label"></label>
-                <input asp-for="ReservationTime" class="form-control" />
+                <input asp-for="ReservationTime" class="form-control" type="time" />
                 <span asp-validation-for="ReservationTime" class="text-danger"></span>
             </div>
 
@@ -69,21 +66,35 @@
 
             <div class="form-group">
                 <label asp-for="ReservationSource" class="control-label"></label>
-                <input asp-for="ReservationSource" class="form-control" />
+                <select asp-for="ReservationSource" class="form-control">
+                    <option value="">-- Select Source --</option>
+                    <option value="Online">Online</option>
+                    <option value="Mobile">Mobile</option>
+                    <option value="In-person">In-person</option>
+                    <option value="Email">Email</option>
+                    <option value="Phone">Phone</option>
+                </select>
                 <span asp-validation-for="ReservationSource" class="text-danger"></span>
             </div>
 
             <div class="form-group">
                 <label asp-for="AdditionalNotes" class="control-label"></label>
-                <input asp-for="AdditionalNotes" class="form-control" />
+                <textarea asp-for="AdditionalNotes" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="AdditionalNotes" class="text-danger"></span>
             </div>
 
             <div class="form-group">
                 <label asp-for="ReservationStatus" class="control-label"></label>
-                <input asp-for="ReservationStatus" class="form-control" />
+                <select asp-for="ReservationStatus" class="form-control">
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Seated">Seated</option>
+                    <option value="Completed">Completed</option>
+                </select>
                 <span asp-validation-for="ReservationStatus" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>
@@ -94,3 +105,9 @@
 <div>
     <a asp-action="Index">Back to List</a>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
