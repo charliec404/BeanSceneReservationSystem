@@ -1,7 +1,7 @@
 @model BeanSceneReservationSystem.Models.Sitting
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete Sitting";
 }
 
 <h1>Delete Sitting</h1>
@@ -13,18 +13,12 @@
     <hr />
 
     <dl class="row">
+
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.SittingId)
         </dt>
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.SittingId)
-        </dd>
-
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.SittingType)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.SittingType)
         </dd>
 
         <dt class="col-sm-2">
@@ -49,6 +43,13 @@
         </dd>
 
         <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.SittingType)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.SittingType)
+        </dd>
+
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Capacity)
         </dt>
         <dd class="col-sm-10">
@@ -61,6 +62,7 @@
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.isClosed)
         </dd>
+
     </dl>
 
     <form asp-action="Delete">

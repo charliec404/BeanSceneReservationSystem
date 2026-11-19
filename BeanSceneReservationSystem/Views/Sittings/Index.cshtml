@@ -9,15 +9,10 @@
 <p>
     <a asp-action="Create">Create New Sitting</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.SittingId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SittingType)
-            </th>
             <th>
                 @Html.DisplayNameFor(model => model.SittingDate)
             </th>
@@ -28,6 +23,9 @@
                 @Html.DisplayNameFor(model => model.EndTime)
             </th>
             <th>
+                @Html.DisplayNameFor(model => model.SittingType)
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => model.Capacity)
             </th>
             <th>
@@ -36,36 +34,35 @@
             <th></th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <th>
-                @Html.DisplayFor(model => item.SittingId)
-            </th>
-            <td>
-                @Html.DisplayFor(model => item.SittingType)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.SittingDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.StartTime)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.EndTime)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Capacity)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.isClosed)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-sittingid="@item.SittingId">Edit</a> |
-                <a asp-action="Details" asp-route-sittingid="@item.SittingId">Details</a> |
-                <a asp-action="Delete" asp-route-sittingid="@item.SittingId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.SittingDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.StartTime)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.EndTime)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.SittingType)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Capacity)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.isClosed)
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-sittingid="@item.SittingId">Edit</a> |
+                    <a asp-action="Details" asp-route-sittingid="@item.SittingId">Details</a> |
+                    <a asp-action="Delete" asp-route-sittingid="@item.SittingId">Delete</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

@@ -16,7 +16,13 @@
 
             <div class="form-group">
                 <label asp-for="SittingType" class="control-label"></label>
-                <input asp-for="SittingType" class="form-control" />
+                <select asp-for="SittingType" class="form-control">
+                    <option value="">-- Select Sitting Type --</option>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Special Event">Special Event</option>
+                </select>
                 <span asp-validation-for="SittingType" class="text-danger"></span>
             </div>
 
@@ -44,9 +50,11 @@
                 <span asp-validation-for="Capacity" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="isClosed" class="control-label"></label>
+            <div class="form-group form-check">
                 <input asp-for="isClosed" class="form-check-input" />
+                <label asp-for="isClosed" class="form-check-label">
+                    Close this sitting for reservations
+                </label>
                 <span asp-validation-for="isClosed" class="text-danger"></span>
             </div>
 

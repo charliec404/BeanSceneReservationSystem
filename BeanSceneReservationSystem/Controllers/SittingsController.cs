@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BeanSceneReservationSystem.Models;
@@ -44,18 +43,24 @@ public class SittingsController : Controller
     }
 
     // POST: SITTINGS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("SittingId,SittingType,SittingDate,StartTime,EndTime,Capacity,isClosed")] Sitting sitting)
     {
+        ModelState.Remove("SittingDate");
+        ModelState.Remove("StartTime");
+        ModelState.Remove("EndTime");
+        ModelState.Remove("Capacity");
+
+        ValidateSitting(sitting);
+
         if (ModelState.IsValid)
         {
             _context.Add(sitting);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
         return View(sitting);
     }
 
@@ -76,8 +81,6 @@ public class SittingsController : Controller
     }
 
     // POST: SITTINGS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? sittingid, [Bind("SittingId,SittingType,SittingDate,StartTime,EndTime,Capacity,isClosed")] Sitting sitting)
@@ -86,6 +89,13 @@ public class SittingsController : Controller
         {
             return NotFound();
         }
+        
+        ModelState.Remove("SittingDate");
+        ModelState.Remove("StartTime");
+        ModelState.Remove("EndTime");
+        ModelState.Remove("Capacity");
+
+        ValidateSitting(sitting);
 
         if (ModelState.IsValid)
         {
@@ -105,8 +115,10 @@ public class SittingsController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(sitting);
     }
 
@@ -146,5 +158,45 @@ public class SittingsController : Controller
     private bool SittingExists(int? sittingid)
     {
         return _context.Sittings.Any(e => e.SittingId == sittingid);
+    }
+
+    private void ValidateSitting(Sitting sitting)
+    {
+        // Check that a date has been selected
+        if (sitting.SittingDate == default)
+        {
+            ModelState.AddModelError("SittingDate", "Please select a date.");
+        }
+        // Check that the date is not in the past
+        else if (sitting.SittingDate < DateOnly.FromDateTime(DateTime.Today))
+        {
+            ModelState.AddModelError("SittingDate", "The sitting date cannot be in the past.");
+        }
+
+        // Check that a start time has been selected
+        if (sitting.StartTime == default)
+        {
+            ModelState.AddModelError("StartTime", "Please select a start time.");
+        }
+
+        // Check that an end time has been selected
+        if (sitting.EndTime == default)
+        {
+            ModelState.AddModelError("EndTime", "Please select an end time.");
+        }
+        // Check that the end time is later than the start time
+        else if (sitting.EndTime <= sitting.StartTime)
+        {
+            ModelState.AddModelError("EndTime", "End time must be later than start time.");
+        }
+        // Check that the guest capacity has been entered and is valid
+        if (sitting.Capacity == 0)
+        {
+            ModelState.AddModelError("Capacity", "Please enter a guest capacity.");
+        }
+        else if (sitting.Capacity < 1 || sitting.Capacity > 100)
+        {
+            ModelState.AddModelError("Capacity", "Capacity must be between 1 and 100.");
+        }
     }
 }
