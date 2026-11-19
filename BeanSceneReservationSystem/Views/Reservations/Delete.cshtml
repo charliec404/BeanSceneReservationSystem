@@ -12,6 +12,7 @@
     <hr />
 
     <dl class="row">
+
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.ReservationId)
         </dt>
@@ -20,17 +21,10 @@
         </dd>
 
         <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.FirstName)
+            Customer Name
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.FirstName)
-        </dd>
-
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.LastName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.LastName)
+            @Model.FirstName @Model.LastName
         </dd>
 
         <dt class="col-sm-2">
@@ -48,17 +42,39 @@
         </dd>
 
         <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.SittingId)
+            Sitting
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.SittingId)
+            @if (Model.Sitting != null)
+            {
+                @Model.Sitting.SittingDate.ToString("dd/MM/yyyy")
+                <span> - </span>
+                @Model.Sitting.StartTime.ToString("HH:mm")
+                <span> to </span>
+                @Model.Sitting.EndTime.ToString("HH:mm")
+                <span> - </span>
+                @Model.Sitting.SittingType
+            }
         </dd>
 
         <dt class="col-sm-2">
-            Sitting Type
+            Tables
         </dt>
         <dd class="col-sm-10">
-            @Model.Sitting?.SittingType
+            @if (Model.ReservationTables != null && Model.ReservationTables.Any())
+            {
+                @foreach (var reservationTable in Model.ReservationTables)
+                {
+                    <div>
+                        @reservationTable.Table?.TableNumber
+                        (@reservationTable.Table?.Area?.AreaName)
+                    </div>
+                }
+            }
+            else
+            {
+                <span>No tables assigned</span>
+            }
         </dd>
 
         <dt class="col-sm-2">
@@ -72,7 +88,7 @@
             @Html.DisplayNameFor(model => model.DurationMins)
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.DurationMins)
+            @Html.DisplayFor(model => model.DurationMins) minutes
         </dd>
 
         <dt class="col-sm-2">
@@ -102,6 +118,7 @@
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.ReservationStatus)
         </dd>
+
     </dl>
 
     <form asp-action="Delete">

@@ -20,10 +20,7 @@
                 Customer Name
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.SittingId)
-            </th>
-            <th>
-                Sitting Type
+                Sitting
             </th>
             <th>
                 Tables
@@ -48,15 +45,24 @@
                 <td>
                     @Html.DisplayFor(model => item.ReservationId)
                 </td>
+
                 <td>
                     @item.FirstName @item.LastName
                 </td>
+
                 <td>
-                    @Html.DisplayFor(model => item.SittingId)
+                    @if (item.Sitting != null)
+                    {
+                        @item.Sitting.SittingDate.ToString("dd/MM/yyyy")
+                        <span> - </span>
+                        @item.Sitting.StartTime.ToString("HH:mm")
+                        <span> to </span>
+                        @item.Sitting.EndTime.ToString("HH:mm")
+                        <span> - </span>
+                        @item.Sitting.SittingType
+                    }
                 </td>
-                <td>
-                    @(item.Sitting?.SittingType)
-                </td>
+
                 <td>
                     @if (item.ReservationTables != null && item.ReservationTables.Any())
                     {
@@ -74,15 +80,19 @@
                         <span>No tables assigned</span>
                     }
                 </td>
+
                 <td>
                     @Html.DisplayFor(model => item.ReservationTime)
                 </td>
+
                 <td>
                     @Html.DisplayFor(model => item.NumOfGuests)
                 </td>
+
                 <td>
                     @Html.DisplayFor(model => item.ReservationStatus)
                 </td>
+
                 <td>
                     <a asp-action="Edit" asp-route-reservationid="@item.ReservationId">Edit</a> |
                     <a asp-action="Details" asp-route-reservationid="@item.ReservationId">Details</a> |
