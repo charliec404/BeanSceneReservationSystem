@@ -61,6 +61,27 @@
         </dd>
 
         <dt class="col-sm-2">
+            Tables
+        </dt>
+        <dd class="col-sm-10">
+            @if (Model.ReservationTables != null && Model.ReservationTables.Any())
+            {
+                @foreach (var reservationTable in Model.ReservationTables)
+                {
+                    <span>
+                        @reservationTable.Table?.TableNumber
+                        (@reservationTable.Table?.Area?.AreaName)
+                    </span>
+                    <br />
+                }
+            }
+            else
+            {
+                <span>No tables assigned</span>
+            }
+        </dd>
+
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.ReservationTime)
         </dt>
         <dd class="col-sm-10">

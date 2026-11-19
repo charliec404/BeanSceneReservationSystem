@@ -15,5 +15,6 @@
         public string ReservationSource { get; set; } = string.Empty;
         public string? AdditionalNotes { get; set; }
         public string ReservationStatus { get; set; } = "Pending";
+        public ICollection<ReservationTable> ReservationTables { get; set; } = new List<ReservationTable>();
     }
 }

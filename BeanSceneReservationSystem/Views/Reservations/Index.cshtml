@@ -26,6 +26,9 @@
                 Sitting Type
             </th>
             <th>
+                Tables
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => model.ReservationTime)
             </th>
             <th>
@@ -53,6 +56,23 @@
                 </td>
                 <td>
                     @(item.Sitting?.SittingType)
+                </td>
+                <td>
+                    @if (item.ReservationTables != null && item.ReservationTables.Any())
+                    {
+                        @foreach (var reservationTable in item.ReservationTables)
+                        {
+                            <span>
+                                @reservationTable.Table?.TableNumber
+                                (@reservationTable.Table?.Area?.AreaName)
+                            </span>
+                            <br />
+                        }
+                    }
+                    else
+                    {
+                        <span>No tables assigned</span>
+                    }
                 </td>
                 <td>
                     @Html.DisplayFor(model => item.ReservationTime)

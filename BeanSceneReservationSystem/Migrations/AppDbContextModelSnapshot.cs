@@ -36,7 +36,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasKey("AreaId");
 
-                    b.ToTable("Areas");
+                    b.ToTable("Areas", (string)null);
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Reservation", b =>
@@ -90,7 +90,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("SittingId");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", (string)null);
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.ReservationTable", b =>
@@ -113,7 +113,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("ReservationTables");
+                    b.ToTable("ReservationTables", (string)null);
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Sitting", b =>
@@ -145,7 +145,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasKey("SittingId");
 
-                    b.ToTable("Sittings");
+                    b.ToTable("Sittings", (string)null);
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Table", b =>
@@ -167,7 +167,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("AreaId");
 
-                    b.ToTable("Tables");
+                    b.ToTable("Tables", (string)null);
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Reservation", b =>
