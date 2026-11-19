@@ -36,7 +36,24 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasKey("AreaId");
 
-                    b.ToTable("Areas", (string)null);
+                    b.ToTable("Areas");
+
+                    b.HasData(
+                        new
+                        {
+                            AreaId = 1,
+                            AreaName = "Main"
+                        },
+                        new
+                        {
+                            AreaId = 2,
+                            AreaName = "Outside"
+                        },
+                        new
+                        {
+                            AreaId = 3,
+                            AreaName = "Balcony"
+                        });
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Reservation", b =>
@@ -90,7 +107,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("SittingId");
 
-                    b.ToTable("Reservations", (string)null);
+                    b.ToTable("Reservations");
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.ReservationTable", b =>
@@ -113,7 +130,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.ToTable("ReservationTables", (string)null);
+                    b.ToTable("ReservationTables");
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Sitting", b =>
@@ -145,7 +162,7 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasKey("SittingId");
 
-                    b.ToTable("Sittings", (string)null);
+                    b.ToTable("Sittings");
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Table", b =>
@@ -167,7 +184,189 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.HasIndex("AreaId");
 
-                    b.ToTable("Tables", (string)null);
+                    b.ToTable("Tables");
+
+                    b.HasData(
+                        new
+                        {
+                            TableId = 1,
+                            AreaId = 1,
+                            TableNumber = "M1"
+                        },
+                        new
+                        {
+                            TableId = 2,
+                            AreaId = 1,
+                            TableNumber = "M2"
+                        },
+                        new
+                        {
+                            TableId = 3,
+                            AreaId = 1,
+                            TableNumber = "M3"
+                        },
+                        new
+                        {
+                            TableId = 4,
+                            AreaId = 1,
+                            TableNumber = "M4"
+                        },
+                        new
+                        {
+                            TableId = 5,
+                            AreaId = 1,
+                            TableNumber = "M5"
+                        },
+                        new
+                        {
+                            TableId = 6,
+                            AreaId = 1,
+                            TableNumber = "M6"
+                        },
+                        new
+                        {
+                            TableId = 7,
+                            AreaId = 1,
+                            TableNumber = "M7"
+                        },
+                        new
+                        {
+                            TableId = 8,
+                            AreaId = 1,
+                            TableNumber = "M8"
+                        },
+                        new
+                        {
+                            TableId = 9,
+                            AreaId = 1,
+                            TableNumber = "M9"
+                        },
+                        new
+                        {
+                            TableId = 10,
+                            AreaId = 1,
+                            TableNumber = "M10"
+                        },
+                        new
+                        {
+                            TableId = 11,
+                            AreaId = 2,
+                            TableNumber = "O1"
+                        },
+                        new
+                        {
+                            TableId = 12,
+                            AreaId = 2,
+                            TableNumber = "O2"
+                        },
+                        new
+                        {
+                            TableId = 13,
+                            AreaId = 2,
+                            TableNumber = "O3"
+                        },
+                        new
+                        {
+                            TableId = 14,
+                            AreaId = 2,
+                            TableNumber = "O4"
+                        },
+                        new
+                        {
+                            TableId = 15,
+                            AreaId = 2,
+                            TableNumber = "O5"
+                        },
+                        new
+                        {
+                            TableId = 16,
+                            AreaId = 2,
+                            TableNumber = "O6"
+                        },
+                        new
+                        {
+                            TableId = 17,
+                            AreaId = 2,
+                            TableNumber = "O7"
+                        },
+                        new
+                        {
+                            TableId = 18,
+                            AreaId = 2,
+                            TableNumber = "O8"
+                        },
+                        new
+                        {
+                            TableId = 19,
+                            AreaId = 2,
+                            TableNumber = "O9"
+                        },
+                        new
+                        {
+                            TableId = 20,
+                            AreaId = 2,
+                            TableNumber = "O10"
+                        },
+                        new
+                        {
+                            TableId = 21,
+                            AreaId = 3,
+                            TableNumber = "B1"
+                        },
+                        new
+                        {
+                            TableId = 22,
+                            AreaId = 3,
+                            TableNumber = "B2"
+                        },
+                        new
+                        {
+                            TableId = 23,
+                            AreaId = 3,
+                            TableNumber = "B3"
+                        },
+                        new
+                        {
+                            TableId = 24,
+                            AreaId = 3,
+                            TableNumber = "B4"
+                        },
+                        new
+                        {
+                            TableId = 25,
+                            AreaId = 3,
+                            TableNumber = "B5"
+                        },
+                        new
+                        {
+                            TableId = 26,
+                            AreaId = 3,
+                            TableNumber = "B6"
+                        },
+                        new
+                        {
+                            TableId = 27,
+                            AreaId = 3,
+                            TableNumber = "B7"
+                        },
+                        new
+                        {
+                            TableId = 28,
+                            AreaId = 3,
+                            TableNumber = "B8"
+                        },
+                        new
+                        {
+                            TableId = 29,
+                            AreaId = 3,
+                            TableNumber = "B9"
+                        },
+                        new
+                        {
+                            TableId = 30,
+                            AreaId = 3,
+                            TableNumber = "B10"
+                        });
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Reservation", b =>
@@ -184,13 +383,13 @@ namespace BeanSceneReservationSystem.Migrations
             modelBuilder.Entity("BeanSceneReservationSystem.Models.ReservationTable", b =>
                 {
                     b.HasOne("BeanSceneReservationSystem.Models.Reservation", "Reservation")
-                        .WithMany()
+                        .WithMany("ReservationTables")
                         .HasForeignKey("ReservationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("BeanSceneReservationSystem.Models.Table", "Table")
-                        .WithMany()
+                        .WithMany("ReservationTables")
                         .HasForeignKey("TableId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -209,6 +408,16 @@ namespace BeanSceneReservationSystem.Migrations
                         .IsRequired();
 
                     b.Navigation("Area");
+                });
+
+            modelBuilder.Entity("BeanSceneReservationSystem.Models.Reservation", b =>
+                {
+                    b.Navigation("ReservationTables");
+                });
+
+            modelBuilder.Entity("BeanSceneReservationSystem.Models.Table", b =>
+                {
+                    b.Navigation("ReservationTables");
                 });
 #pragma warning restore 612, 618
         }
