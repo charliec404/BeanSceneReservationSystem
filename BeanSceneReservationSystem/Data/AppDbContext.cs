@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using BeanSceneReservationSystem.Models;
 
 namespace BeanSceneReservationSystem.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -13,10 +14,18 @@ namespace BeanSceneReservationSystem.Data
         public DbSet<Sitting> Sittings { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<ReservationTable> ReservationTables { get; set; }
+        public DbSet<Customer> Customers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Configure optional one-to-one Customer and User relationship
+            modelBuilder.Entity<Customer>()
+                .HasOne(c => c.User)
+                .WithOne(u => u.Customer)
+                .HasForeignKey<Customer>(c => c.UserId)
+                .IsRequired(false);
 
             // Seed Areas
             modelBuilder.Entity<Area>().HasData(

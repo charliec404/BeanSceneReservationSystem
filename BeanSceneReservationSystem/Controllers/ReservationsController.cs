@@ -17,6 +17,7 @@ public class ReservationsController : Controller
     public async Task<IActionResult> Index()
     {
         var reservations = await _context.Reservations
+            .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
@@ -35,6 +36,7 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
@@ -54,14 +56,20 @@ public class ReservationsController : Controller
     {
         await LoadFormData();
 
-        return View();
+        var reservation = new Reservation
+        {
+            Customer = new Customer()
+        };
+
+        return View(reservation);
     }
 
     // POST: RESERVATIONS/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("FirstName,LastName,Email,PhoneNumber,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes")] Reservation reservation,
+        [Bind("SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes")] Reservation reservation,
+        Customer customer,
         int[] selectedTableIds)
     {
         reservation.ReservationStatus = "Pending";
@@ -75,8 +83,9 @@ public class ReservationsController : Controller
         ModelState.Remove("ReservationTime");
         ModelState.Remove("DurationMins");
         ModelState.Remove("NumOfGuests");
+        ModelState.Remove("Customer");
 
-        // Validate the reservation details
+        // Validate reservation details
         ValidateReservation(reservation, sitting);
 
         // Check that at least one table has been selected
@@ -138,9 +147,17 @@ public class ReservationsController : Controller
                 }
                 else
                 {
+                    // Save the customer first
+                    _context.Customers.Add(customer);
+                    await _context.SaveChangesAsync();
+
+                    // Link the customer to the reservation
+                    reservation.CustomerId = customer.CustomerId;
+
                     _context.Reservations.Add(reservation);
                     await _context.SaveChangesAsync();
 
+                    // Save selected tables
                     foreach (var tableId in selectedTables)
                     {
                         _context.ReservationTables.Add(new ReservationTable
@@ -157,6 +174,8 @@ public class ReservationsController : Controller
             }
         }
 
+        reservation.Customer = customer;
+
         await LoadFormData(reservation.SittingId);
 
         return View(reservation);
@@ -171,6 +190,7 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
@@ -192,7 +212,8 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int reservationid,
-        [Bind("ReservationId,FirstName,LastName,Email,PhoneNumber,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation,
+        [Bind("ReservationId,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation,
+        Customer customer,
         int[] selectedTableIds)
     {
         if (reservationid != reservation.ReservationId)
@@ -209,8 +230,9 @@ public class ReservationsController : Controller
         ModelState.Remove("ReservationTime");
         ModelState.Remove("DurationMins");
         ModelState.Remove("NumOfGuests");
+        ModelState.Remove("Customer");
 
-        // Validate the reservation details
+        // Validate reservation details
         ValidateReservation(reservation, sitting);
 
         // Check that at least one table has been selected
@@ -274,6 +296,7 @@ public class ReservationsController : Controller
                 else
                 {
                     var existingReservation = await _context.Reservations
+                        .Include(r => r.Customer)
                         .FirstOrDefaultAsync(r => r.ReservationId == reservationid);
 
                     if (existingReservation == null)
@@ -281,10 +304,18 @@ public class ReservationsController : Controller
                         return NotFound();
                     }
 
-                    existingReservation.FirstName = reservation.FirstName;
-                    existingReservation.LastName = reservation.LastName;
-                    existingReservation.Email = reservation.Email;
-                    existingReservation.PhoneNumber = reservation.PhoneNumber;
+                    if (existingReservation.Customer == null)
+                    {
+                        return NotFound();
+                    }
+
+                    // Update the existing customer
+                    existingReservation.Customer.FirstName = customer.FirstName;
+                    existingReservation.Customer.LastName = customer.LastName;
+                    existingReservation.Customer.Email = customer.Email;
+                    existingReservation.Customer.PhoneNumber = customer.PhoneNumber;
+
+                    // Update reservation details
                     existingReservation.SittingId = reservation.SittingId;
                     existingReservation.ReservationTime = reservation.ReservationTime;
                     existingReservation.DurationMins = reservation.DurationMins;
@@ -293,6 +324,7 @@ public class ReservationsController : Controller
                     existingReservation.AdditionalNotes = reservation.AdditionalNotes;
                     existingReservation.ReservationStatus = reservation.ReservationStatus;
 
+                    // Replace old table assignments
                     var oldAssignments = await _context.ReservationTables
                         .Where(rt => rt.ReservationId == reservationid)
                         .ToListAsync();
@@ -315,6 +347,8 @@ public class ReservationsController : Controller
             }
         }
 
+        reservation.Customer = customer;
+
         await LoadFormData(reservation.SittingId);
 
         return View(reservation);
@@ -329,6 +363,7 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
@@ -359,6 +394,7 @@ public class ReservationsController : Controller
 
             _context.ReservationTables.RemoveRange(existingAssignments);
 
+            // Delete the reservation, but keep the customer
             _context.Reservations.Remove(reservation);
 
             await _context.SaveChangesAsync();
@@ -375,21 +411,16 @@ public class ReservationsController : Controller
         {
             ModelState.AddModelError("SittingId", "Please select a valid sitting.");
         }
-        else
+        else if (sitting.isClosed)
         {
-            // Check that the selected sitting is not closed
-            if (sitting.isClosed)
-            {
-                ModelState.AddModelError("SittingId", "The selected sitting is closed.");
-            }
+            ModelState.AddModelError("SittingId", "The selected sitting is closed.");
         }
 
-        // Check that a reservation time has been selected
+        // Check reservation time
         if (reservation.ReservationTime == default)
         {
             ModelState.AddModelError("ReservationTime", "Please select a reservation time.");
         }
-        // Check that the reservation time is within the sitting hours
         else if (sitting != null &&
                  (reservation.ReservationTime < sitting.StartTime ||
                   reservation.ReservationTime >= sitting.EndTime))
@@ -397,17 +428,15 @@ public class ReservationsController : Controller
             ModelState.AddModelError("ReservationTime", "Reservation time must be within the sitting hours.");
         }
 
-        // Check that a reservation duration has been entered
+        // Check reservation duration
         if (reservation.DurationMins == 0)
         {
             ModelState.AddModelError("DurationMins", "Please enter a reservation duration.");
         }
-        // Check that the reservation duration is within the allowed range
         else if (reservation.DurationMins < 1 || reservation.DurationMins > 1440)
         {
             ModelState.AddModelError("DurationMins", "Duration must be between 1 and 1440 minutes.");
         }
-        // Check that the reservation does not exceed the sitting end time
         else if (sitting != null &&
                  reservation.ReservationTime >= sitting.StartTime &&
                  reservation.ReservationTime < sitting.EndTime &&
@@ -417,12 +446,11 @@ public class ReservationsController : Controller
             ModelState.AddModelError("DurationMins", "Reservation duration cannot exceed the sitting end time.");
         }
 
-        // Check that the number of guests has been entered
+        // Check number of guests
         if (reservation.NumOfGuests == 0)
         {
             ModelState.AddModelError("NumOfGuests", "Please enter the number of guests.");
         }
-        // Check that the number of guests is within the allowed range
         else if (reservation.NumOfGuests < 1 || reservation.NumOfGuests > 100)
         {
             ModelState.AddModelError("NumOfGuests", "Number of guests must be between 1 and 100.");
