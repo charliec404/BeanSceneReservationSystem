@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 public class ReservationsController : Controller
 {
@@ -27,6 +28,33 @@ public class ReservationsController : Controller
             .ToListAsync();
 
         return View(reservations);
+    }
+
+    // GET: RESERVATIONS/MyReservations
+    [Authorize(Roles = "Member")]
+    public async Task<IActionResult> MyReservations()
+    {
+        // Get the logged-in Member's user ID
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // Find reservations belonging to that Member
+        var reservations = await _context.Reservations
+            .Include(r => r.Customer)
+            .Include(r => r.Sitting)
+            .Include(r => r.ReservationTables)
+                .ThenInclude(rt => rt.Table)
+                    .ThenInclude(t => t.Area)
+            .Where(r => r.Customer != null && r.Customer.UserId == userId)
+            .ToListAsync();
+
+        return View(reservations);
+    }
+
+    // GET: RESERVATIONS/Confirmation
+    [AllowAnonymous]
+    public IActionResult Confirmation()
+    {
+        return View();
     }
 
     // GET: RESERVATIONS/Details/5
@@ -152,12 +180,45 @@ public class ReservationsController : Controller
                 }
                 else
                 {
-                    // Save the customer first
-                    _context.Customers.Add(customer);
-                    await _context.SaveChangesAsync();
+                    // Check whether the person is a logged-in Member
+                    if (User.IsInRole("Member"))
+                    {
+                        // Get the logged-in Member's user ID
+                        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-                    // Link the customer to the reservation
-                    reservation.CustomerId = customer.CustomerId;
+                        // Look for an existing Customer record linked to this Member
+                        var existingCustomer = await _context.Customers
+                            .FirstOrDefaultAsync(c => c.UserId == userId);
+
+                        if (existingCustomer == null)
+                        {
+                            // Create a Customer record and link it to the Member
+                            customer.UserId = userId;
+
+                            _context.Customers.Add(customer);
+                            await _context.SaveChangesAsync();
+
+                            reservation.CustomerId = customer.CustomerId;
+                        }
+                        else
+                        {
+                            // Update the existing Customer details
+                            existingCustomer.FirstName = customer.FirstName;
+                            existingCustomer.LastName = customer.LastName;
+                            existingCustomer.Email = customer.Email;
+                            existingCustomer.PhoneNumber = customer.PhoneNumber;
+
+                            reservation.CustomerId = existingCustomer.CustomerId;
+                        }
+                    }
+                    else
+                    {
+                        // Guests receive a new Customer record without an account link
+                        _context.Customers.Add(customer);
+                        await _context.SaveChangesAsync();
+
+                        reservation.CustomerId = customer.CustomerId;
+                    }
 
                     _context.Reservations.Add(reservation);
                     await _context.SaveChangesAsync();
@@ -174,7 +235,19 @@ public class ReservationsController : Controller
 
                     await _context.SaveChangesAsync();
 
-                    return RedirectToAction(nameof(Index));
+                    // Redirect based on the user's role
+                    if (User.IsInRole("Member"))
+                    {
+                        return RedirectToAction(nameof(MyReservations));
+                    }
+
+                    if (User.Identity?.IsAuthenticated == true)
+                    {
+                        return RedirectToAction(nameof(Index));
+                    }
+
+                    // Guests are redirected to the confirmation page
+                    return RedirectToAction(nameof(Confirmation));
                 }
             }
         }

@@ -1,0 +1,45 @@
+﻿@model IEnumerable<BeanSceneReservationSystem.Models.Reservation>
+
+@{
+    ViewData["Title"] = "My Reservations";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>My Reservations</h1>
+
+@if (!Model.Any())
+{
+    <p>You haven't made any reservations yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Reservation ID</th>
+                <th>Sitting Date</th>
+                <th>Reservation Time</th>
+                <th>Guests</th>
+                <th>Duration</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var reservation in Model)
+            {
+                <tr>
+                    <td>@reservation.ReservationId</td>
+                    <td>@reservation.Sitting?.SittingDate.ToString("dd/MM/yyyy")</td>
+                    <td>@reservation.ReservationTime.ToString("HH:mm")</td>
+                    <td>@reservation.NumOfGuests</td>
+                    <td>@reservation.DurationMins minutes</td>
+                    <td>@reservation.ReservationStatus</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+    Back to Home
+</a>

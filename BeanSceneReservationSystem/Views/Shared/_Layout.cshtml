@@ -49,10 +49,21 @@
                                     <a class="nav-link text-dark" asp-area="" asp-controller="ReservationTables" asp-action="Index">ReservationTables</a>
                                 </li>
                             }
+                        @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Reservations" asp-action="Index">Reservations</a>
+                            </li>
+                        }
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="Index">Reservations</a>
+                            <a class="nav-link text-dark" asp-controller="Reservations" asp-action="Create">Create Reservation</a>
                         </li>
-
+                        @if (User.IsInRole("Member"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Reservations" asp-action="MyReservations">My Reservations</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
