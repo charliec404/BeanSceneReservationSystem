@@ -1,0 +1,60 @@
+﻿@model BeanSceneReservationSystem.Models.Reservation
+
+@{
+    ViewData["Title"] = "Attached Entity Demonstration";
+}
+
+<h1>Attached Entity Demonstration</h1>
+
+<p>
+    An attached entity is tracked by Entity Framework Core
+    through the current DbContext.
+</p>
+
+<h4>Before Modification</h4>
+
+<table class="table">
+    <tr>
+        <th>Reservation ID</th>
+        <td>@Model.ReservationId</td>
+    </tr>
+    <tr>
+        <th>Reservation Status</th>
+        <td>@ViewBag.BeforeStatus</td>
+    </tr>
+    <tr>
+        <th>Entity State</th>
+        <td><strong>@ViewBag.BeforeState</strong></td>
+    </tr>
+</table>
+
+<hr />
+
+<h4>After Modification</h4>
+
+<table class="table">
+    <tr>
+        <th>Reservation ID</th>
+        <td>@Model.ReservationId</td>
+    </tr>
+    <tr>
+        <th>Reservation Status</th>
+        <td>@ViewBag.AfterStatus</td>
+    </tr>
+    <tr>
+        <th>Entity State</th>
+        <td><strong>@ViewBag.AfterState</strong></td>
+    </tr>
+</table>
+
+<div class="alert alert-info">
+    The reservation was initially Unchanged. After modifying its
+    status, Entity Framework Core detected the change and marked
+    the entity as Modified.
+
+    The change was not saved to the database.
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Entity State Management
+</a>

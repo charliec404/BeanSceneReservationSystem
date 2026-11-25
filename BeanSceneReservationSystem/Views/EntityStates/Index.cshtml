@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Entity State Management";
+}
+
+<h1>Entity State Management</h1>
+
+<p>
+    This page demonstrates how Entity Framework Core tracks
+    entities within the DbContext.
+</p>
+
+<h4>Entity State Demonstrations</h4>
+
+<ul>
+    <li>
+        <a asp-controller="EntityStates" asp-action="AttachedDemo">
+            Attached Entities
+        </a>
+    </li>
+
+    <li>
+        <a asp-controller="EntityStates" asp-action="DetachedDemo">
+            Detached Entities
+        </a>
+    </li>
+
+    <li>
+        <a asp-controller="EntityStates" asp-action="ReattachDemo">
+            Reattaching Entities
+        </a>
+    </li>
+</ul>

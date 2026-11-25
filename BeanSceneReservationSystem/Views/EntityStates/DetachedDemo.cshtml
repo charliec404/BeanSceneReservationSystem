@@ -1,0 +1,42 @@
+﻿@model BeanSceneReservationSystem.Models.Reservation
+
+@{
+    ViewData["Title"] = "Detached Entity Demonstration";
+}
+
+<h1>Detached Entity Demonstration</h1>
+
+<p>
+    A detached entity is not tracked by Entity Framework Core
+    through the current DbContext.
+</p>
+
+<h4>Reservation Information</h4>
+
+<table class="table">
+    <tr>
+        <th>Reservation ID</th>
+        <td>@Model.ReservationId</td>
+    </tr>
+    <tr>
+        <th>Reservation Status</th>
+        <td>@Model.ReservationStatus</td>
+    </tr>
+    <tr>
+        <th>Entity State</th>
+        <td><strong>@ViewBag.State</strong></td>
+    </tr>
+</table>
+
+<div class="alert alert-info">
+    This reservation was retrieved using AsNoTracking().
+    Changing its properties does not cause Entity Framework Core
+    to track the changes.
+
+    The entity remains Detached and SaveChanges() would not
+    automatically update it.
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Entity State Management
+</a>

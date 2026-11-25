@@ -222,74 +222,94 @@ public class ReservationsController : Controller
                 }
                 else
                 {
-                    // Check whether the person is a logged-in Member
-                    if (User.IsInRole("Member"))
+                    // BEGIN DATABASE TRANSACTION
+                    await using var transaction =
+                        await _context.Database.BeginTransactionAsync();
+
+                    try
                     {
-                        // Get the logged-in Member's user ID
-                        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-                        // Look for an existing Customer record linked to this Member
-                        var existingCustomer = await _context.Customers
-                            .FirstOrDefaultAsync(c => c.UserId == userId);
-
-                        if (existingCustomer == null)
+                        // Check whether the person is a logged-in Member
+                        if (User.IsInRole("Member"))
                         {
-                            // Create a Customer record and link it to the Member
-                            customer.UserId = userId;
+                            // Get the logged-in Member's user ID
+                            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+                            // Look for an existing Customer record
+                            var existingCustomer = await _context.Customers
+                                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+                            if (existingCustomer == null)
+                            {
+                                // Create a Customer record linked to the Member
+                                customer.UserId = userId;
+
+                                _context.Customers.Add(customer);
+                                await _context.SaveChangesAsync();
+
+                                reservation.CustomerId = customer.CustomerId;
+                            }
+                            else
+                            {
+                                // Update existing Customer details
+                                existingCustomer.FirstName = customer.FirstName;
+                                existingCustomer.LastName = customer.LastName;
+                                existingCustomer.Email = customer.Email;
+                                existingCustomer.PhoneNumber = customer.PhoneNumber;
+
+                                reservation.CustomerId = existingCustomer.CustomerId;
+                            }
+                        }
+                        else
+                        {
+                            // Guests receive a new Customer record
                             _context.Customers.Add(customer);
                             await _context.SaveChangesAsync();
 
                             reservation.CustomerId = customer.CustomerId;
                         }
-                        else
-                        {
-                            // Update the existing Customer details
-                            existingCustomer.FirstName = customer.FirstName;
-                            existingCustomer.LastName = customer.LastName;
-                            existingCustomer.Email = customer.Email;
-                            existingCustomer.PhoneNumber = customer.PhoneNumber;
 
-                            reservation.CustomerId = existingCustomer.CustomerId;
-                        }
-                    }
-                    else
-                    {
-                        // Guests receive a new Customer record without an account link
-                        _context.Customers.Add(customer);
+                        // Save the reservation
+                        _context.Reservations.Add(reservation);
                         await _context.SaveChangesAsync();
 
-                        reservation.CustomerId = customer.CustomerId;
-                    }
-
-                    _context.Reservations.Add(reservation);
-                    await _context.SaveChangesAsync();
-
-                    // Save selected tables
-                    foreach (var tableId in selectedTables)
-                    {
-                        _context.ReservationTables.Add(new ReservationTable
+                        // Save selected table assignments
+                        foreach (var tableId in selectedTables)
                         {
-                            ReservationId = reservation.ReservationId,
-                            TableId = tableId
-                        });
+                            _context.ReservationTables.Add(new ReservationTable
+                            {
+                                ReservationId = reservation.ReservationId,
+                                TableId = tableId
+                            });
+                        }
+
+                        await _context.SaveChangesAsync();
+
+                        // COMMIT TRANSACTION
+                        await transaction.CommitAsync();
+
+                        // Redirect based on the user's role
+                        if (User.IsInRole("Member"))
+                        {
+                            return RedirectToAction(nameof(MyReservations));
+                        }
+
+                        if (User.Identity?.IsAuthenticated == true)
+                        {
+                            return RedirectToAction(nameof(Index));
+                        }
+
+                        return RedirectToAction(nameof(Confirmation));
                     }
-
-                    await _context.SaveChangesAsync();
-
-                    // Redirect based on the user's role
-                    if (User.IsInRole("Member"))
+                    catch (Exception)
                     {
-                        return RedirectToAction(nameof(MyReservations));
-                    }
+                        // ROLLBACK TRANSACTION
+                        await transaction.RollbackAsync();
 
-                    if (User.Identity?.IsAuthenticated == true)
-                    {
-                        return RedirectToAction(nameof(Index));
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "An error occurred while creating the reservation. No changes were saved."
+                        );
                     }
-
-                    // Guests are redirected to the confirmation page
-                    return RedirectToAction(nameof(Confirmation));
                 }
             }
         }
@@ -334,7 +354,7 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int reservationid,
-        [Bind("ReservationId,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus")] Reservation reservation,
+        [Bind("ReservationId,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus, RowVersion")] Reservation reservation,
         Customer customer,
         int[] selectedTableIds)
     {
@@ -431,6 +451,11 @@ public class ReservationsController : Controller
                         return NotFound();
                     }
 
+                    // Check whether another user changed this reservation.
+                    _context.Entry(existingReservation)
+                        .Property(r => r.RowVersion)
+                        .OriginalValue = reservation.RowVersion;
+
                     // Update the existing customer
                     existingReservation.Customer.FirstName = customer.FirstName;
                     existingReservation.Customer.LastName = customer.LastName;
@@ -462,9 +487,25 @@ public class ReservationsController : Controller
                         });
                     }
 
-                    await _context.SaveChangesAsync();
+                    try
+                    {
+                        await _context.SaveChangesAsync();
 
-                    return RedirectToAction(nameof(Index));
+                        return RedirectToAction(nameof(Index));
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "This reservation was changed by another user. Your changes were not saved. Please reload the reservation and try again."
+                        );
+
+                        reservation.Customer = customer;
+
+                        await LoadFormData(reservation.SittingId);
+
+                        return View(reservation);
+                    }
                 }
             }
         }

@@ -18,6 +18,9 @@ namespace BeanSceneReservationSystem.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("Proxies:ChangeTracking", false)
+                .HasAnnotation("Proxies:CheckEquality", false)
+                .HasAnnotation("Proxies:LazyLoading", true)
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -187,6 +190,11 @@ namespace BeanSceneReservationSystem.Migrations
 
                     b.Property<TimeOnly>("ReservationTime")
                         .HasColumnType("time");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("SittingId")
                         .HasColumnType("int");
@@ -642,7 +650,7 @@ namespace BeanSceneReservationSystem.Migrations
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Table", b =>
                 {
                     b.HasOne("BeanSceneReservationSystem.Models.Area", "Area")
-                        .WithMany()
+                        .WithMany("Tables")
                         .HasForeignKey("AreaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -704,6 +712,11 @@ namespace BeanSceneReservationSystem.Migrations
             modelBuilder.Entity("BeanSceneReservationSystem.Data.ApplicationUser", b =>
                 {
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("BeanSceneReservationSystem.Models.Area", b =>
+                {
+                    b.Navigation("Tables");
                 });
 
             modelBuilder.Entity("BeanSceneReservationSystem.Models.Customer", b =>

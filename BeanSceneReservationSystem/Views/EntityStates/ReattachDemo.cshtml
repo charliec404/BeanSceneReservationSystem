@@ -1,0 +1,55 @@
+﻿@model BeanSceneReservationSystem.Models.Reservation
+
+@{
+    ViewData["Title"] = "Reattaching Entity Demonstration";
+}
+
+<h1>Reattaching Entity Demonstration</h1>
+
+<p>
+    Reattaching allows Entity Framework Core to track an
+    entity that was previously detached from the DbContext.
+</p>
+
+<h4>Before Reattaching</h4>
+
+<table class="table">
+    <tr>
+        <th>Reservation ID</th>
+        <td>@Model.ReservationId</td>
+    </tr>
+    <tr>
+        <th>Entity State</th>
+        <td><strong>@ViewBag.Before</strong></td>
+    </tr>
+</table>
+
+<hr />
+
+<h4>After Reattaching</h4>
+
+<table class="table">
+    <tr>
+        <th>Reservation ID</th>
+        <td>@Model.ReservationId</td>
+    </tr>
+    <tr>
+        <th>Entity State</th>
+        <td><strong>@ViewBag.After</strong></td>
+    </tr>
+</table>
+
+<div class="alert alert-info">
+    The reservation was initially Detached because it was
+    retrieved using AsNoTracking().
+
+    After calling Attach(), Entity Framework Core began
+    tracking the reservation as Unchanged.
+
+    The entity was detached again after the demonstration.
+    No database changes were saved.
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Entity State Management
+</a>

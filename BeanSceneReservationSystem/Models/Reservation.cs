@@ -5,6 +5,9 @@ namespace BeanSceneReservationSystem.Models
     public class Reservation
     {
         public int ReservationId { get; set; }
+        
+        [Timestamp]
+        public byte[]? RowVersion { get; set; }
 
         [Required]
         public int CustomerId { get; set; }
