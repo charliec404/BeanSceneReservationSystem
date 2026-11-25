@@ -28,7 +28,7 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(model => item.Area.AreaName)
+                    @(item.Area?.AreaName ?? "No area assigned")
             </td>
             <td>
                 @Html.DisplayFor(model => item.TableId)

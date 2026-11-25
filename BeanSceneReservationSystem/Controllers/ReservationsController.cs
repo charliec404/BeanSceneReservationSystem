@@ -24,7 +24,7 @@ public class ReservationsController : Controller
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
-                .ThenInclude(rt => rt.Table)
+                .ThenInclude(rt => rt.Table!)
                     .ThenInclude(t => t.Area)
             .AsQueryable();
 
@@ -39,10 +39,10 @@ public class ReservationsController : Controller
 
             reservations = reservations.Where(r =>
                 (reservationId.HasValue && r.ReservationId == reservationId.Value) ||
-                (r.Customer != null && r.Customer.FirstName.Contains(searchString)) ||
-                (r.Customer != null && r.Customer.LastName.Contains(searchString)) ||
-                (r.Customer != null && r.Customer.Email.Contains(searchString)) ||
-                r.ReservationStatus.Contains(searchString)
+                (r.Customer != null && r.Customer.FirstName != null && r.Customer.FirstName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.LastName != null && r.Customer.LastName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.Email != null && r.Customer.Email.Contains(searchString)) ||
+                (r.ReservationStatus != null && r.ReservationStatus.Contains(searchString))
             );
         }
 
@@ -64,7 +64,7 @@ public class ReservationsController : Controller
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
-                .ThenInclude(rt => rt.Table)
+                .ThenInclude(rt => rt.Table!)
                     .ThenInclude(t => t.Area)
             .Where(r => r.Customer != null && r.Customer.UserId == userId);
 
@@ -79,10 +79,10 @@ public class ReservationsController : Controller
 
             reservations = reservations.Where(r =>
                 (reservationId.HasValue && r.ReservationId == reservationId.Value) ||
-                (r.Customer != null && r.Customer.FirstName.Contains(searchString)) ||
-                (r.Customer != null && r.Customer.LastName.Contains(searchString)) ||
-                (r.Customer != null && r.Customer.Email.Contains(searchString)) ||
-                r.ReservationStatus.Contains(searchString)
+                (r.Customer != null && r.Customer.FirstName != null && r.Customer.FirstName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.LastName != null && r.Customer.LastName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.Email != null && r.Customer.Email.Contains(searchString)) ||
+                (r.ReservationStatus != null && r.ReservationStatus.Contains(searchString))
             );
         }
 
@@ -112,7 +112,7 @@ public class ReservationsController : Controller
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
-                .ThenInclude(rt => rt.Table)
+                .ThenInclude(rt => rt.Table!)
                     .ThenInclude(t => t.Area)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationid);
 
@@ -145,9 +145,12 @@ public class ReservationsController : Controller
     public async Task<IActionResult> Create(
         [Bind("SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes")] Reservation reservation,
         Customer customer,
-        int[] selectedTableIds)
+        int[]? selectedTableIds)
     {
         reservation.ReservationStatus = "Pending";
+
+        // Use an empty array if no table IDs were submitted
+        var tableIds = selectedTableIds ?? Array.Empty<int>();
 
         // Get the selected sitting
         var sitting = await _context.Sittings
@@ -164,7 +167,7 @@ public class ReservationsController : Controller
         ValidateReservation(reservation, sitting);
 
         // Check that at least one table has been selected
-        if (selectedTableIds == null || selectedTableIds.Length == 0)
+        if (tableIds.Length == 0)
         {
             ModelState.AddModelError(
                 "SelectedTableIds",
@@ -175,11 +178,11 @@ public class ReservationsController : Controller
         if (ModelState.IsValid)
         {
             var selectedTables = await _context.Tables
-                .Where(t => selectedTableIds.Contains(t.TableId))
+                .Where(t => tableIds.Contains(t.TableId))
                 .Select(t => t.TableId)
                 .ToListAsync();
 
-            if (selectedTables.Count != selectedTableIds.Distinct().Count())
+            if (selectedTables.Count != tableIds.Distinct().Count())
             {
                 ModelState.AddModelError(
                     "SelectedTableIds",
@@ -334,7 +337,7 @@ public class ReservationsController : Controller
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
-                .ThenInclude(rt => rt.Table)
+                .ThenInclude(rt => rt.Table!)
                     .ThenInclude(t => t.Area)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationid);
 
@@ -354,14 +357,17 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int reservationid,
-        [Bind("ReservationId,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus, RowVersion")] Reservation reservation,
+        [Bind("ReservationId,SittingId,ReservationTime,DurationMins,NumOfGuests,ReservationSource,AdditionalNotes,ReservationStatus,RowVersion")] Reservation reservation,
         Customer customer,
-        int[] selectedTableIds)
+        int[]? selectedTableIds)
     {
         if (reservationid != reservation.ReservationId)
         {
             return NotFound();
         }
+
+        // Use an empty array if no table IDs were submitted
+        var tableIds = selectedTableIds ?? Array.Empty<int>();
 
         // Get the selected sitting
         var sitting = await _context.Sittings
@@ -378,7 +384,7 @@ public class ReservationsController : Controller
         ValidateReservation(reservation, sitting);
 
         // Check that at least one table has been selected
-        if (selectedTableIds == null || selectedTableIds.Length == 0)
+        if (tableIds.Length == 0)
         {
             ModelState.AddModelError(
                 "SelectedTableIds",
@@ -389,11 +395,11 @@ public class ReservationsController : Controller
         if (ModelState.IsValid)
         {
             var selectedTables = await _context.Tables
-                .Where(t => selectedTableIds.Contains(t.TableId))
+                .Where(t => tableIds.Contains(t.TableId))
                 .Select(t => t.TableId)
                 .ToListAsync();
 
-            if (selectedTables.Count != selectedTableIds.Distinct().Count())
+            if (selectedTables.Count != tableIds.Distinct().Count())
             {
                 ModelState.AddModelError(
                     "SelectedTableIds",
@@ -446,7 +452,9 @@ public class ReservationsController : Controller
                         return NotFound();
                     }
 
-                    if (existingReservation.Customer == null)
+                    var existingCustomer = existingReservation.Customer;
+
+                    if (existingCustomer == null)
                     {
                         return NotFound();
                     }
@@ -457,10 +465,10 @@ public class ReservationsController : Controller
                         .OriginalValue = reservation.RowVersion;
 
                     // Update the existing customer
-                    existingReservation.Customer.FirstName = customer.FirstName;
-                    existingReservation.Customer.LastName = customer.LastName;
-                    existingReservation.Customer.Email = customer.Email;
-                    existingReservation.Customer.PhoneNumber = customer.PhoneNumber;
+                    existingCustomer.FirstName = customer.FirstName;
+                    existingCustomer.LastName = customer.LastName;
+                    existingCustomer.Email = customer.Email;
+                    existingCustomer.PhoneNumber = customer.PhoneNumber;
 
                     // Update reservation details
                     existingReservation.SittingId = reservation.SittingId;
@@ -530,7 +538,7 @@ public class ReservationsController : Controller
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
-                .ThenInclude(rt => rt.Table)
+                .ThenInclude(rt => rt.Table!)
                     .ThenInclude(t => t.Area)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationid);
 
@@ -643,7 +651,16 @@ public class ReservationsController : Controller
 
         ViewBag.Tables = tables
             .OrderBy(t => t.AreaId)
-            .ThenBy(t => int.Parse(t.TableNumber.Substring(1)))
+            .ThenBy(t =>
+            {
+                if (!string.IsNullOrEmpty(t.TableNumber) &&
+                    int.TryParse(t.TableNumber.Substring(1), out var tableNumber))
+                {
+                    return tableNumber;
+                }
+
+                return 0;
+            })
             .ToList();
     }
 }

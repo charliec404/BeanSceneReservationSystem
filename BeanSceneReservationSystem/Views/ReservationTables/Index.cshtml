@@ -1,53 +1,31 @@
 @model IEnumerable<BeanSceneReservationSystem.Models.ReservationTable>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Reservation Table Assignments";
 }
 
-<h1>Index</h1>
+<h1>Reservation–Table Junction Table</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ReservationId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reservation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TableId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Table)
-            </th>
+            <th>Reservation ID</th>
+            <th>Table ID</th>
             <th></th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.ReservationId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Reservation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.TableId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Table)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.ReservationTableId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ReservationTableId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ReservationTableId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.ReservationId)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.TableId)
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
