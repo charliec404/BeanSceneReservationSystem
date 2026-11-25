@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using BeanSceneReservationSystem.Models;
 using BeanSceneReservationSystem.Data;
@@ -13,12 +14,14 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> Index()    
     {
         return View(await _context.Sittings.ToListAsync());
     }
 
     // GET: SITTINGS/Details/5
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> Details(int? sittingid)
     {
         if (sittingid == null)
@@ -37,12 +40,14 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS/Create
+    [Authorize(Roles = "Admin, Manager")]
     public IActionResult Create()
     {
         return View();
     }
 
     // POST: SITTINGS/Create
+    [Authorize(Roles = "Admin, Manager")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("SittingId,SittingType,SittingDate,StartTime,EndTime,Capacity,isClosed")] Sitting sitting)
@@ -65,6 +70,7 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS/Edit/5
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> Edit(int? sittingid)
     {
         if (sittingid == null)
@@ -81,6 +87,7 @@ public class SittingsController : Controller
     }
 
     // POST: SITTINGS/Edit/5
+    [Authorize(Roles = "Admin, Manager")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? sittingid, [Bind("SittingId,SittingType,SittingDate,StartTime,EndTime,Capacity,isClosed")] Sitting sitting)
@@ -123,6 +130,7 @@ public class SittingsController : Controller
     }
 
     // GET: SITTINGS/Delete/5
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> Delete(int? sittingid)
     {
         if (sittingid == null)
@@ -141,6 +149,7 @@ public class SittingsController : Controller
     }
 
     // POST: SITTINGS/Delete/5
+    [Authorize(Roles = "Admin, Manager")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? sittingid)

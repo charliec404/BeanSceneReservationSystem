@@ -1,9 +1,10 @@
-
+using BeanSceneReservationSystem.Data;
+using BeanSceneReservationSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using BeanSceneReservationSystem.Models;
-using BeanSceneReservationSystem.Data;
 
+[Authorize(Roles = "Admin, Manager")]
 public class ReservationTablesController : Controller
 {
     private readonly AppDbContext _context;

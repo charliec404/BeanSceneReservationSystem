@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using BeanSceneReservationSystem.Models;
 using BeanSceneReservationSystem.Data;
 
+[Authorize(Roles = "Admin, Manager")]
 public class AreasController : Controller
 {
     private readonly AppDbContext _context;

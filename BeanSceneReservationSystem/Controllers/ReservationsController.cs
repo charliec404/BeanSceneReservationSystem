@@ -1,5 +1,6 @@
 using BeanSceneReservationSystem.Data;
 using BeanSceneReservationSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS
+    [Authorize(Roles = "Admin, Manager, Staff")]
     public async Task<IActionResult> Index()
     {
         var reservations = await _context.Reservations
@@ -28,6 +30,7 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS/Details/5
+    [Authorize(Roles = "Admin, Manager, Staff")]
     public async Task<IActionResult> Details(int? reservationid)
     {
         if (reservationid == null)
@@ -51,6 +54,7 @@ public class ReservationsController : Controller
         return View(reservation);
     }
 
+    [AllowAnonymous]
     // GET: RESERVATIONS/Create
     public async Task<IActionResult> Create()
     {
@@ -65,6 +69,7 @@ public class ReservationsController : Controller
     }
 
     // POST: RESERVATIONS/Create
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -182,6 +187,7 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS/Edit/5
+    [Authorize(Roles = "Admin, Manager, Staff")]
     public async Task<IActionResult> Edit(int? reservationid)
     {
         if (reservationid == null)
@@ -208,6 +214,7 @@ public class ReservationsController : Controller
     }
 
     // POST: RESERVATIONS/Edit/5
+    [Authorize(Roles = "Admin, Manager, Staff")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -355,6 +362,7 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS/Delete/5
+    [Authorize(Roles = "Admin, Manager, Staff")]
     public async Task<IActionResult> Delete(int? reservationid)
     {
         if (reservationid == null)
@@ -379,6 +387,7 @@ public class ReservationsController : Controller
     }
 
     // POST: RESERVATIONS/Delete/5
+    [Authorize(Roles = "Admin, Manager, Staff")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int reservationid)
