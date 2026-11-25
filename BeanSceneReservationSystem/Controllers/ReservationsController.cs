@@ -17,37 +17,79 @@ public class ReservationsController : Controller
 
     // GET: RESERVATIONS
     [Authorize(Roles = "Admin, Manager, Staff")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string searchString)
     {
-        var reservations = await _context.Reservations
+        // Get all reservations
+        var reservations = _context.Reservations
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
                     .ThenInclude(t => t.Area)
-            .ToListAsync();
+            .AsQueryable();
 
-        return View(reservations);
+        // Search reservations if a search term was entered
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            searchString = searchString.Trim();
+
+            int? reservationId = int.TryParse(searchString, out int id)
+                ? id
+                : null;
+
+            reservations = reservations.Where(r =>
+                (reservationId.HasValue && r.ReservationId == reservationId.Value) ||
+                (r.Customer != null && r.Customer.FirstName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.LastName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.Email.Contains(searchString)) ||
+                r.ReservationStatus.Contains(searchString)
+            );
+        }
+
+        // Keep the search term in the page
+        ViewData["CurrentFilter"] = searchString;
+
+        return View(await reservations.ToListAsync());
     }
 
     // GET: RESERVATIONS/MyReservations
     [Authorize(Roles = "Member")]
-    public async Task<IActionResult> MyReservations()
+    public async Task<IActionResult> MyReservations(string searchString)
     {
         // Get the logged-in Member's user ID
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // Find reservations belonging to that Member
-        var reservations = await _context.Reservations
+        // Get only reservations belonging to this Member
+        var reservations = _context.Reservations
             .Include(r => r.Customer)
             .Include(r => r.Sitting)
             .Include(r => r.ReservationTables)
                 .ThenInclude(rt => rt.Table)
                     .ThenInclude(t => t.Area)
-            .Where(r => r.Customer != null && r.Customer.UserId == userId)
-            .ToListAsync();
+            .Where(r => r.Customer != null && r.Customer.UserId == userId);
 
-        return View(reservations);
+        // Search the Member's reservations
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            searchString = searchString.Trim();
+
+            int? reservationId = int.TryParse(searchString, out int id)
+                ? id
+                : null;
+
+            reservations = reservations.Where(r =>
+                (reservationId.HasValue && r.ReservationId == reservationId.Value) ||
+                (r.Customer != null && r.Customer.FirstName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.LastName.Contains(searchString)) ||
+                (r.Customer != null && r.Customer.Email.Contains(searchString)) ||
+                r.ReservationStatus.Contains(searchString)
+            );
+        }
+
+        // Keep the search term in the page
+        ViewData["CurrentFilter"] = searchString;
+
+        return View(await reservations.ToListAsync());
     }
 
     // GET: RESERVATIONS/Confirmation
