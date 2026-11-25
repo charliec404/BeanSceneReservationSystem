@@ -1,0 +1,70 @@
+﻿@model IEnumerable<BeanSceneReservationSystem.Areas.Admin.ViewModels.AdminViewModels.EditUserRolesViewModel>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Admin Panel";
+}
+
+<h1>Admin Panel</h1>
+
+<h4>User Management</h4>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Assigned Roles</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>
+                    @user.Email
+                </td>
+
+                <td>
+                    <form asp-action="Index" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="UserId"
+                               value="@user.UserId" />
+
+                        @for (int i = 0; i < user.Roles.Count; i++)
+                        {
+                            <div class="form-check">
+                                <input type="hidden"
+                                       name="Roles[@i].RoleName"
+                                       value="@user.Roles[i].RoleName" />
+
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="Roles[@i].IsSelected"
+                                       value="true"
+                                       checked="@user.Roles[i].IsSelected" />
+
+                                <label class="form-check-label">
+                                    @user.Roles[i].RoleName
+                                </label>
+                            </div>
+                        }
+
+                        <button type="submit" class="btn btn-primary btn-sm mt-2">
+                            Save Roles
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
