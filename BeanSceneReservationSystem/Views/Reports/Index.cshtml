@@ -1,0 +1,109 @@
+﻿@model BeanSceneReservationSystem.ViewModels.ReportsViewModel
+
+@{
+    ViewData["Title"] = "Reservation Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h1>Reservation Reports</h1>
+
+    <p>View reservation activity and restaurant performance.</p>
+
+    <!-- Date filters -->
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <label for="fromDate" class="form-label">From Date</label>
+            <input type="date"
+                   id="fromDate"
+                   name="fromDate"
+                   value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label for="toDate" class="form-label">To Date</label>
+            <input type="date"
+                   id="toDate"
+                   name="toDate"
+                   value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary">
+                Apply Filters
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Clear
+            </a>
+        </div>
+
+    </form>
+
+    <hr />
+
+    <!-- Reservation summary -->
+    <h3 class="mb-3">Reservation Overview</h3>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h6>Total Reservations</h6>
+                    <h2>@Model.TotalReservations</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h6>Total Guests</h6>
+                    <h2>@Model.TotalGuests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h6>Confirmed</h6>
+                    <h2>@Model.ConfirmedReservations</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h6>Cancelled</h6>
+                    <h2>@Model.CancelledReservations</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Reservation status summary -->
+    <h3 class="mb-3">Reservation Status</h3>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <p>Pending: @Model.PendingReservations</p>
+                    <p>Confirmed: @Model.ConfirmedReservations</p>
+                    <p>Seated: @Model.SeatedReservations</p>
+                    <p>Completed: @Model.CompletedReservations</p>
+                    <p>Cancelled: @Model.CancelledReservations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
