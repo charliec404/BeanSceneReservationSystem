@@ -5,6 +5,6 @@ namespace BeanSceneReservationSystem.Data
 {
     public class ApplicationUser : IdentityUser
     {
-        public Customer? Customer { get; set; }
+        public virtual Customer? Customer { get; set; }
     }
 }

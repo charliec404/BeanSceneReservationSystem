@@ -15,7 +15,9 @@ builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 
 // Configure the database connection.
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options
+        .UseLazyLoadingProxies()
+        .UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Configure ASP.NET Core Identity.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

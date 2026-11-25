@@ -16,5 +16,12 @@
         public int CancelledReservations { get; set; }
         public int SeatedReservations { get; set; }
         public int CompletedReservations { get; set; }
+
+        // Nested class for reservation status summaries
+        public class ReservationStatusSummary
+        {
+            public string Status { get; set; } = string.Empty;
+            public int Count { get; set; }
+        }
     }
 }

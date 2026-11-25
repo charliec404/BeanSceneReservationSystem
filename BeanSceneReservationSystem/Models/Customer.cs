@@ -19,12 +19,12 @@ namespace BeanSceneReservationSystem.Models
 
         [Required(ErrorMessage = "Please enter a phone number.")]
         public string PhoneNumber { get; set; } = string.Empty;
-        public ApplicationUser? User { get; set; }
+        public virtual ApplicationUser? User { get; set; }
 
         // Optional link to a registered Member account
         public string? UserId { get; set; }
 
         // Reservations belonging to this customer
-        public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+        public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     }
 }
